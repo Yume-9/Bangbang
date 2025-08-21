@@ -1,0 +1,86 @@
+// Pinos de controle do L298N
+#define ENA 9    // PWM Motor Esquerdo
+#define ENB 11   // PWM Motor Direito
+#define IN1 8
+#define IN2 7
+#define IN3 10
+#define IN4 12
+
+// Sensores de linha
+#define pin_S1 6 // Sensor Esquerdo
+#define pin_S2 5 // Sensor Direito
+bool Sensor1 = 0;
+bool Sensor2 = 0;
+
+// Velocidade (0 a 255)
+int velocidade = 150;
+
+void setup() {
+  // Configuração dos motores
+  pinMode(ENA, OUTPUT);
+  pinMode(ENB, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+
+  // Configuração dos sensores
+  pinMode(pin_S1, INPUT);
+  pinMode(pin_S2, INPUT);
+}
+
+void frente() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+  analogWrite(ENA, velocidade);
+  analogWrite(ENB, velocidade);
+}
+
+void esquerda() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+  analogWrite(ENA, velocidade);
+  analogWrite(ENB, 0);
+}
+
+void direita() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+  analogWrite(ENA, 0);
+  analogWrite(ENB, velocidade);
+}
+
+void parar() {
+  analogWrite(ENA, 0);
+  analogWrite(ENB, 0);
+}
+
+void loop() {
+  // Leitura dos sensores
+  Sensor1 = digitalRead(pin_S1);
+  Sensor2 = digitalRead(pin_S2);
+
+  // Ajuste: 0 = preto, 1 = branco
+  if (Sensor1 == 1 && Sensor2 == 1) {
+    // Ambos no branco → segue reto
+    frente();
+  }
+  else if (Sensor1 == 0 && Sensor2 == 1) {
+    // Esquerdo no preto → vira esquerda
+    esquerda();
+  }
+  else if (Sensor1 == 1 && Sensor2 == 0) {
+    // Direito no preto → vira direita
+    direita();
+  }
+  else {
+    // Ambos no preto → parar (ou pode ir reto, depende do traçado)
+    parar();
+  }
+}
